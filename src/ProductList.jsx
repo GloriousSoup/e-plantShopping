@@ -2,23 +2,40 @@ import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import './ProductList.css'
 import CartItem from './CartItem';
-import {addItem} from './CartSlice';
+import {addItem, removeItem} from './CartSlice';
 function ProductList({ onHomeClick }) {
+    
     const [showCart, setShowCart] = useState(false);
     const [showPlants, setShowPlants] = useState(false); // State to control the visibility of the About Us page
     const [addedToCart, setAddedToCart] = useState({});
+    const cart = useSelector(state => state.cart.items);
     const dispatch = useDispatch();
-
 
     const handleAddToCart = (product) => {
         dispatch(addItem(product)); // Dispatch the action to add the product to the cart (Redux action)
-      
-        setAddedToCart((prevState) => ({ // Update the local state to reflect that the product has been added
-          ...prevState, // Spread the previous state to retain existing entries
-          [product.name]: true, // Set the current product's name as a key with value 'true' to mark it as added
+        
+        setAddedToCart((prevState) => ({ 
+            ...prevState, 
+            [product.name]: true, 
         }));
-      };
-      
+    };
+
+    const handleRemoveItem = (product) => {
+        dispatch(removeItem(product.name));
+
+        setAddedToCart((prevState) => ({ 
+            ...prevState, 
+            [product.name]: false, 
+        }));
+    };
+
+    const calcTotalQuantity = () => {
+        return cart.Items ? cart.reduce((total, item) => total + item.quantity, 0) : 0; 
+    };
+
+    const testIsInCart = (product) => {
+        return cart.some(item => item.name === product.name);
+    }
 
     const plantsArray = [
         {
@@ -307,12 +324,16 @@ function ProductList({ onHomeClick }) {
 
                                     <button
                                         className={ 
-                                            "product-button" 
-                                            + (true ? " btn-success btn-disabled" : "btn-success")
+                                            "product-button " 
+                                            + (testIsInCart(plantItem) ? "btn-danger" : "btn-success")
                                         }
-                                        onClick={() => handleAddToCart(plantItem)}
+                                        
+                                        onClick={ testIsInCart(plantItem) ?                                             
+                                            () => handleRemoveItem(plantItem) :
+                                            () => handleAddToCart(plantItem)
+                                        }
                                     >
-                                        Add to Cart
+                                        { testIsInCart(plantItem) ? "Remove from Cart" : "Add to Cart" }
                                     </button>                                              
 
                                 </div>
